@@ -32,3 +32,24 @@ jobs:
       contents: read
       id-token: write
     uses: cactus0128-probe-org/federation-probe-2/.github/workflows/called-external.yml@main
+
+  app-boundary:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: Iv23lilZ26qxcLC9jRAM
+      - env:
+          TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/cactus0128-probe-org/federation-probe-private)
+          echo "private repo status: $code"
+          body='{"message":"probe write","content":"cHJvYmU="}'
+          resp=$(curl -s -w "\n%{http_code}" -X PUT -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/cactus0128-probe-org/federation-probe/contents/probe-write.txt -d "$body")
+          wcode=$(echo "$resp" | tail -1)
+          echo "contents write status: $wcode"
+          if [ "$wcode" = "201" ]; then sha=$(echo "$resp" | head -n -1 | python3 -c "import sys,json;print(json.load(sys.stdin)['content']['sha'])"); dcode=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/cactus0128-probe-org/federation-probe/contents/probe-write.txt -d "{\"message\":\"revert probe\",\"sha\":\"$sha\"}"); echo "revert delete status: $dcode"; fi
