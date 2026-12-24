@@ -1,0 +1,17 @@
+name: artifact-probe
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo session5-artifact-probe > probe.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-artifact
+          path: probe.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/probe
+          key: probe-cache-key
