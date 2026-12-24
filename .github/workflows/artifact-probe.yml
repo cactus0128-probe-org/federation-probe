@@ -6,7 +6,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: echo session5-artifact-probe > probe.txt
+      - run: mkdir -p ~/.cache/probe && echo session6-cache-content > ~/.cache/probe/data.txt && echo session5-artifact-probe > probe.txt
       - uses: actions/upload-artifact@v4
         with:
           name: probe-artifact
