@@ -1,0 +1,19 @@
+name: called
+on:
+  workflow_call:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  called-probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: Iv23lilZ26qxcLC9jRAM
+      - name: Report exchange outcome only
+        run: echo "called token exchange succeeded"
