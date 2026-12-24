@@ -1,0 +1,11 @@
+name: prt
+on:
+  pull_request_target:
+permissions:
+  contents: read
+jobs:
+  prt-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report event and head repo only
+        run: echo "event=${{ github.event_name }} head_repo=${{ github.event.pull_request.head.repo.full_name }}"
